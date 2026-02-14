@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timber Market Australia — Live Timber Auctions</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.js" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#1a1410;--bg2:#231d17;--bg3:#2c241c;--bg4:#3a3028;
+--gold:#c8a55a;--gold-light:#dfc07a;--gold-dark:#a8883e;
+--wood:#8b6914;--wood-light:#a07d2e;
+--text:#f0e6d6;--text-dim:#a09484;--text-muted:#6d6054;
+--accent:#d4a853;--red:#c0392b;--green:#27ae60;
+--radius:12px;--transition:0.3s cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;font-weight:700}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(26,20,16,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(200,165,90,.15);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:68px;transition:var(--transition)}
+.nav-logo{display:flex;align-items:center;gap:.75rem;font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--gold);text-decoration:none;letter-spacing:-.02em}
+.nav-logo svg{width:28px;height:28px;color:var(--gold)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--text-dim);text-decoration:none;font-size:.9rem;font-weight:500;letter-spacing:.03em;transition:var(--transition);position:relative}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--gold);transition:var(--transition)}
+.nav-links a:hover::after{width:100%}
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px}
+.nav-hamburger span{width:24px;height:2px;background:var(--text);transition:var(--transition)}
+
+/* HERO + SIDEBAR LAYOUT */
+.main-layout{display:grid;grid-template-columns:1fr 380px;gap:0;margin-top:68px;min-height:calc(100vh - 68px)}
+
+/* HERO */
+.hero{padding:3rem;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,var(--bg) 0%,var(--bg2) 100%)}
+.live-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(192,57,43,.15);border:1px solid rgba(192,57,43,.4);color:#e74c3c;padding:.4rem 1rem;border-radius:50px;font-size:.8rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:1.5rem;width:fit-content;animation:pulse-border 2s infinite}
+.live-dot{width:8px;height:8px;background:#e74c3c;border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes pulse-border{0%,100%{border-color:rgba(192,57,43,.4)}50%{border-color:rgba(192,57,43,.8)}}
+.hero h1{font-size:3.8rem;color:var(--text);margin-bottom:.5rem;line-height:1.05;letter-spacing:-.03em}
+.hero h1 span{color:var(--gold)}
+.lot-info{margin:1.5rem 0;padding:1.5rem;background:var(--bg3);border:1px solid rgba(200,165,90,.1);border-radius:var(--radius)}
+.lot-number{font-size:.85rem;color:var(--gold);font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.25rem}
+.lot-title{font-family:'Syne',sans-serif;font-size:1.5rem;color:var(--text);margin-bottom:.5rem}
+.lot-meta{display:flex;gap:1.5rem;color:var(--text-dim);font-size:.85rem;flex-wrap:wrap}
+.lot-meta span{display:flex;align-items:center;gap:.35rem}
+
+.bid-section{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem}
+.bid-card{background:var(--bg3);border:1px solid rgba(200,165,90,.1);border-radius:var(--radius);padding:1.25rem}
+.bid-label{font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.25rem}
+.bid-amount{font-size:2.2rem;font-weight:700;color:var(--gold);font-family:'Syne',sans-serif}
+.bid-amount .currency{font-size:1.2rem;vertical-align:top;margin-right:.15rem;color:var(--gold-dark)}
+.timer{font-size:2.2rem;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;font-family:'Space Grotesk',sans-serif;letter-spacing:.05em}
+.timer .colon{color:var(--text-muted);animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.watchers{display:flex;align-items:center;gap:.5rem;color:var(--text-dim);font-size:.85rem;margin-top:1rem}
+.watchers .dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+
+.bid-actions{margin-top:1.5rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.btn-bid{background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 100%);color:var(--bg);border:none;padding:.9rem 2.5rem;border-radius:var(--radius);font-size:1rem;font-weight:700;cursor:pointer;transition:var(--transition);position:relative;overflow:hidden;text-transform:uppercase;letter-spacing:.05em}
+.btn-bid:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(200,165,90,.3)}
+.btn-bid:active{transform:translateY(0)}
+.btn-bid.placed{background:linear-gradient(135deg,var(--green) 0%,#1e8449 100%);pointer-events:none}
+.btn-bid .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:ripple-anim .6s linear}
+@keyframes ripple-anim{to{transform:scale(4);opacity:0}}
+.bid-increment{color:var(--text-dim);font-size:.85rem}
+
+/* FILTERS */
+.filters{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.filter-btn{background:var(--bg3);border:1px solid rgba(200,165,90,.15);color:var(--text-dim);padding:.45rem 1.1rem;border-radius:50px;font-size:.8rem;cursor:pointer;transition:var(--transition);font-family:'Space Grotesk',sans-serif}
+.filter-btn:hover,.filter-btn.active{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+
+/* SIDEBAR */
+.sidebar{background:var(--bg2);border-left:1px solid rgba(200,165,90,.1);padding:2rem;overflow-y:auto;max-height:calc(100vh - 68px);position:sticky;top:68px}
+.sidebar h2{font-size:1.3rem;color:var(--gold);margin-bottom:1.5rem;display:flex;align-items:center;gap:.5rem}
+.accordion-group{margin-bottom:1rem}
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;background:var(--bg3);border:1px solid rgba(200,165,90,.1);border-radius:var(--radius);cursor:pointer;transition:var(--transition);user-select:none}
+.accordion-header:hover{border-color:rgba(200,165,90,.3)}
+.accordion-header h3{font-size:.95rem;color:var(--text);font-family:'Space Grotesk',sans-serif;font-weight:600}
+.accordion-header .count{background:rgba(200,165,90,.15);color:var(--gold);font-size:.75rem;padding:.15rem .6rem;border-radius:50px}
+.accordion-chevron{width:18px;height:18px;color:var(--text-muted);transition:var(--transition)}
+.accordion-group.open .accordion-chevron{transform:rotate(180deg)}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.accordion-group.open .accordion-body{max-height:600px}
+.auction-item{padding:1rem;margin-top:.5rem;background:var(--bg);border:1px solid rgba(200,165,90,.08);border-radius:var(--radius);cursor:pointer;transition:var(--transition)}
+.auction-item:hover{border-color:rgba(200,165,90,.25);transform:translateX(4px)}
+.auction-item h4{font-size:.9rem;color:var(--text);margin-bottom:.25rem;font-family:'Space Grotesk',sans-serif;font-weight:600}
+.auction-item .auction-date{font-size:.8rem;color:var(--gold);font-weight:500}
+.auction-item .auction-detail{font-size:.8rem;color:var(--text-dim);margin-top:.25rem}
+.auction-item .auction-extra{max-height:0;overflow:hidden;transition:max-height .3s ease;font-size:.8rem;color:var(--text-dim);line-height:1.5}
+.auction-item.expanded .auction-extra{max-height:200px;margin-top:.5rem;padding-top:.5rem;border-top:1px solid rgba(200,165,90,.1)}
+
+/* HOW IT WORKS */
+.section{padding:5rem 2rem}
+.section-title{text-align:center;font-size:2.2rem;color:var(--text);margin-bottom:.5rem}
+.section-subtitle{text-align:center;color:var(--text-dim);margin-bottom:3rem;font-size:1rem}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;max-width:1100px;margin:0 auto}
+.step-card{background:var(--bg2);border:1px solid rgba(200,165,90,.1);border-radius:var(--radius);padding:2.5rem 2rem;text-align:center;transition:var(--transition);position:relative}
+.step-card:hover{transform:translateY(-6px);border-color:rgba(200,165,90,.3);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.step-num{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.step-icon{width:56px;height:56px;margin:1rem auto;background:rgba(200,165,90,.1);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.step-icon svg{width:26px;height:26px;color:var(--gold)}
+.step-card h3{font-size:1.15rem;margin:.75rem 0 .5rem;color:var(--text)}
+.step-card p{color:var(--text-dim);font-size:.9rem;line-height:1.6}
+
+/* FEATURED LOTS */
+.lots-section{background:var(--bg2)}
+.lots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1100px;margin:0 auto}
+.lot-card{background:var(--bg);border:1px solid rgba(200,165,90,.1);border-radius:var(--radius);overflow:hidden;transition:var(--transition);cursor:pointer}
+.lot-card:hover{transform:translateY(-6px);border-color:rgba(200,165,90,.25);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.lot-img{height:180px;position:relative;overflow:hidden}
+.lot-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(26,20,16,.6),transparent)}
+.wood-1{background:linear-gradient(135deg,#5c3d1a 0%,#8b6914 25%,#6b4c12 50%,#a07d2e 75%,#5c3d1a 100%)}
+.wood-2{background:linear-gradient(160deg,#3d2b1a 0%,#6b4c12 30%,#8b6914 60%,#4a3520 100%)}
+.wood-3{background:linear-gradient(120deg,#7a5a2e 0%,#4a3520 35%,#6b4c12 65%,#8b6914 100%)}
+.wood-4{background:linear-gradient(145deg,#2c1e10 0%,#5c3d1a 40%,#3d2b1a 70%,#6b4c12 100%)}
+.wood-5{background:linear-gradient(170deg,#8b6914 0%,#5c3d1a 30%,#a07d2e 60%,#6b4c12 100%)}
+.wood-6{background:linear-gradient(130deg,#4a3520 0%,#8b6914 45%,#3d2b1a 80%,#6b4c12 100%)}
+.lot-card-body{padding:1.25rem}
+.lot-card-type{font-size:.7rem;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.lot-card-body h3{font-size:1.05rem;color:var(--text);margin:.35rem 0;font-family:'Space Grotesk',sans-serif;font-weight:600}
+.lot-card-body p{color:var(--text-dim);font-size:.85rem}
+.lot-card-footer{display:flex;justify-content:space-between;align-items:center;padding:0 1.25rem 1.25rem}
+.lot-card-price{color:var(--gold);font-weight:700;font-size:1.05rem}
+.lot-card-tag{background:rgba(200,165,90,.1);color:var(--text-dim);padding:.2rem .7rem;border-radius:50px;font-size:.75rem}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid rgba(200,165,90,.1);padding:3rem 2rem 1.5rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;max-width:1100px;margin:0 auto}
+.footer-brand{color:var(--text-dim);font-size:.9rem;line-height:1.7}
+.footer-brand h3{font-family:'Syne',sans-serif;color:var(--gold);font-size:1.2rem;margin-bottom:.75rem}
+.footer-col h4{color:var(--text);font-size:.85rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem}
+.footer-col a{display:block;color:var(--text-dim);text-decoration:none;font-size:.85rem;margin-bottom:.5rem;transition:var(--transition)}
+.footer-col a:hover{color:var(--gold)}
+.footer-bottom{text-align:center;color:var(--text-muted);font-size:.8rem;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid rgba(200,165,90,.08)}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--green);color:#fff;padding:1rem 1.5rem;border-radius:var(--radius);font-weight:600;font-size:.9rem;transform:translateY(120px);opacity:0;transition:var(--transition);z-index:200;display:flex;align-items:center;gap:.5rem;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  .main-layout{grid-template-columns:1fr}
+  .sidebar{max-height:none;position:static;border-left:none;border-top:1px solid rgba(200,165,90,.1)}
+  .hero h1{font-size:2.2rem}
+  .lots-grid,.steps{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .nav-links{display:none;position:absolute;top:68px;left:0;right:0;background:rgba(26,20,16,.98);flex-direction:column;padding:1.5rem 2rem;gap:1rem;border-bottom:1px solid rgba(200,165,90,.15)}
+  .nav-links.open{display:flex}
+  .nav-hamburger{display:flex}
+  .hero{padding:2rem 1.25rem}
+  .hero h1{font-size:1.8rem}
+  .bid-section{grid-template-columns:1fr}
+  .lots-grid,.steps{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .sidebar{padding:1.5rem 1.25rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    Timber Market Australia
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#">Home</a></li>
+    <li><a href="#auctions">Auctions</a></li>
+    <li><a href="#how">About</a></li>
+    <li><a href="#footer">Contact</a></li>
+  </ul>
+  <div class="nav-hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+  <!-- HERO -->
+  <section class="hero" id="auctions">
+    <div class="live-badge"><span class="live-dot"></span> Live Auction</div>
+    <h1>Live <span>Timber</span> Auction</h1>
+
+    <!-- FILTERS -->
+    <div class="filters" style="margin-top:1.5rem">
+      <button class="filter-btn active" onclick="setFilter(this)">All</button>
+      <button class="filter-btn" onclick="setFilter(this)">Hardwood</button>
+      <button class="filter-btn" onclick="setFilter(this)">Softwood</button>
+      <button class="filter-btn" onclick="setFilter(this)">Specialty</button>
+    </div>
+
+    <div class="lot-info">
+      <div class="lot-number">Lot #247</div>
+      <div class="lot-title">Victorian Ash — Premium Grade</div>
+      <div class="lot-meta">
+        <span>📐 200 Board Feet</span>
+        <span>📍 Gippsland, VIC</span>
+        <span>🪵 Hardwood</span>
+        <span>⭐ Grade A</span>
+      </div>
+    </div>
+
+    <div class="bid-section">
+      <div class="bid-card">
+        <div class="bid-label">Current Bid</div>
+        <div class="bid-amount"><span class="currency">$</span><span id="bidValue">4,250</span></div>
+        <div style="font-size:.8rem;color:var(--text-muted);margin-top:.25rem">12 bids placed</div>
+      </div>
+      <div class="bid-card">
+        <div class="bid-label">Time Remaining</div>
+        <div class="timer"><span id="hours">02</span><span class="colon">:</span><span id="mins">47</span><span class="colon">:</span><span id="secs">33</span></div>
+        <div class="watchers"><span class="dot"></span> <span id="watcherCount">47</span> watching now</div>
+      </div>
+    </div>
+
+    <div class="bid-actions">
+      <button class="btn-bid" id="bidBtn" onclick="placeBid(this)">Place Bid — $4,500</button>
+      <span class="bid-increment">Min. increment: $250</span>
+    </div>
+  </section>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <h2>📅 Upcoming Auctions</h2>
+
+    <div class="accordion-group open">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <h3>February 2026</h3>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <span class="count">3</span>
+          <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+      <div class="accordion-body">
+        <div class="auction-item" onclick="toggleAuctionDetail(this)">
+          <div class="auction-date">Feb 18, 2026 — 10:00 AM AEDT</div>
+          <h4>Tasmanian Oak Clearance</h4>
+          <div class="auction-detail">📍 Hobart, TAS · 15 Lots</div>
+          <div class="auction-extra">Premium Tasmanian Oak sourced from sustainable plantations. Lots range from 100–500 board feet. Includes select and standard grades. Inspection available Feb 16–17.</div>
+        </div>
+        <div class="auction-item" onclick="toggleAuctionDetail(this)">
+          <div class="auction-date">Feb 22, 2026 — 1:00 PM AEDT</div>
+          <h4>Jarrah & Marri Collection</h4>
+          <div class="auction-detail">📍 Perth, WA · 22 Lots</div>
+          <div class="auction-extra">Rare Western Australian hardwoods. Ideal for furniture makers and specialty builders. Certified FSC timber with full chain of custody documentation.</div>
+        </div>
+        <div class="auction-item" onclick="toggleAuctionDetail(this)">
+          <div class="auction-date">Feb 27, 2026 — 11:00 AM AEDT</div>
+          <h4>Radiata Pine Bulk Auction</h4>
+          <div class="auction-detail">📍 Melbourne, VIC · 30 Lots</div>
+          <div class="auction-extra">Large volume softwood auction. Structural and appearance grade Radiata Pine. Suitable for framing, cladding, and general construction. Delivery available.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-group">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <h3>March 2026</h3>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <span class="count">3</span>
+          <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+      <div class="accordion-body">
+        <div class="auction-item" onclick="toggleAuctionDetail(this)">
+          <div class="auction-date">Mar 5, 2026 — 10:00 AM AEDT</div>
+          <h4>Spotted Gum Premium</h4>
+          <div class="auction-detail">📍 Brisbane, QLD · 18 Lots</div>
+          <div class="auction-extra">High-durability Spotted Gum, perfect for decking and outdoor applications. Class 1 durability rated. Mixed sawn and dressed stock.</div>
+        </div>
+        <div class="auction-item" onclick="toggleAuctionDetail(this)">
+          <div class="auction-date">Mar 14, 2026 — 2:00 PM AEDT</div>
+          <h4>Blackbutt & Ironbark</h4>
+          <div class="auction-detail">📍 Sydney, NSW · 25 Lots</div>
+          <div class="auction-extra">Premium structural hardwoods from Northern NSW forests. Ideal for heavy construction, railway sleepers, and marine applications.</div>
+        </div>
+        <div class="auction-item" onclick="toggleAuctionDetail(this)">
+          <div class="auction-date">Mar 28, 2026 — 11:00 AM AEDT</div>
+          <h4>Specialty Timber Expo</h4>
+          <div class="auction-detail">📍 Adelaide, SA · 40 Lots</div>
+          <div class="auction-extra">Rare and exotic Australian timbers including Red Cedar, Huon Pine, and King Billy Pine. Collector-grade lots with provenance documentation.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-group">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <h3>April 2026</h3>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <span class="count">2</span>
+          <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+      <div class="accordion-body">
+        <div class="auction-item" onclick="toggleAuctionDetail(this)">
+          <div class="auction-date">Apr 8, 2026 — 10:00 AM AEST</div>
+          <h4>Cypress Pine Collection</h4>
+          <div class="auction-detail">📍 Dubbo, NSW · 20 Lots</div>
+          <div class="auction-extra">Naturally termite-resistant Cypress Pine. Excellent for flooring, cladding, and outdoor furniture. Sustainably harvested from Western NSW.</div>
+        </div>
+        <div class="auction-item" onclick="toggleAuctionDetail(this)">
+          <div class="auction-date">Apr 22, 2026 — 1:00 PM AEST</div>
+          <h4>Mixed Hardwood Estate Sale</h4>
+          <div class="auction-detail">📍 Ballarat, VIC · 35 Lots</div>
+          <div class="auction-extra">Complete estate clearance including aged Messmate, Mountain Ash, and Alpine Ash. Some lots include rare old-growth salvage timber with character features.</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <h2 class="section-title">How It Works</h2>
+  <p class="section-subtitle">Three simple steps to secure premium Australian timber</p>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></div>
+      <h3>Register & Browse</h3>
+      <p>Create your free account and explore our curated catalogue of premium Australian timber lots.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+      <h3>Inspect & Bid</h3>
+      <p>Review detailed lot information, request inspections, and place competitive bids in real-time auctions.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      <h3>Win & Collect</h3>
+      <p>Secure your lots, arrange delivery or collection, and receive full certification and documentation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED LOTS -->
+<section class="section lots-section" id="lots">
+  <h2 class="section-title">Featured Lots</h2>
+  <p class="section-subtitle">Hand-picked premium timber available this season</p>
+  <div class="lots-grid">
+    <div class="lot-card">
+      <div class="lot-img wood-1"></div>
+      <div class="lot-card-body">
+        <div class="lot-card-type">Hardwood</div>
+        <h3>Victorian Ash Select</h3>
+        <p>300 board feet · Grade A</p>
+      </div>
+      <div class="lot-card-footer">
+        <span class="lot-card-price">$6,200</span>
+        <span class="lot-card-tag">Hot 🔥</span>
+      </div>
+    </div>
+    <div class="lot-card">
+      <div class="lot-img wood-2"></div>
+      <div class="lot-card-body">
+        <div class="lot-card-type">Hardwood</div>
+        <h3>Spotted Gum Decking</h3>
+        <p>450 board feet · Class 1</p>
+      </div>
+      <div class="lot-card-footer">
+        <span class="lot-card-price">$8,750</span>
+        <span class="lot-card-tag">12 bids</span>
+      </div>
+    </div>
+    <div class="lot-card">
+      <div class="lot-img wood-3"></div>
+      <div class="lot-card-body">
+        <div class="lot-card-type">Specialty</div>
+        <h3>Huon Pine Heritage</h3>
+        <p>80 board feet · Rare</p>
+      </div>
+      <div class="lot-card-footer">
+        <span class="lot-card-price">$12,400</span>
+        <span class="lot-card-tag">Rare ✨</span>
+      </div>
+    </div>
+    <div class="lot-card">
+      <div class="lot-img wood-4"></div>
+      <div class="lot-card-body">
+        <div class="lot-card-type">Softwood</div>
+        <h3>Radiata Pine Structural</h3>
+        <p>600 board feet · F7 Grade</p>
+      </div>
+      <div class="lot-card-footer">
+        <span class="lot-card-price">$3,100</span>
+        <span class="lot-card-tag">Bulk</span>
+      </div>
+    </div>
+    <div class="lot-card">
+      <div class="lot-img wood-5"></div>
+      <div class="lot-card-body">
+        <div class="lot-card-type">Hardwood</div>
+        <h3>Blackbutt Flooring</h3>
+        <p>350 board feet · Select</p>
+      </div>
+      <div class="lot-card-footer">
+        <span class="lot-card-price">$7,900</span>
+        <span class="lot-card-tag">8 bids</span>
+      </div>
+    </div>
+    <div class="lot-card">
+      <div class="lot-img wood-6"></div>
+      <div class="lot-card-body">
+        <div class="lot-card-type">Specialty</div>
+        <h3>Red Cedar Slab</h3>
+        <p>120 board feet · Live Edge</p>
+      </div>
+      <div class="lot-card-footer">
+        <span class="lot-card-price">$9,600</span>
+        <span class="lot-card-tag">Ending soon</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>Timber Market Australia</h3>
+      <p>Australia's premier online timber auction platform. Connecting growers, millers, and buyers since 2019. Licensed and regulated under Australian Competition and Consumer Commission guidelines.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <a href="#">Live Auctions</a>
+      <a href="#">Upcoming Sales</a>
+      <a href="#">Seller Portal</a>
+      <a href="#">Pricing</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="#">Timber Guide</a>
+      <a href="#">Grading Standards</a>
+      <a href="#">Shipping Info</a>
+      <a href="#">FAQs</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="#">info@timbermarket.com.au</a>
+      <a href="#">+61 3 9000 1234</a>
+      <a href="#">Melbourne, VIC 3000</a>
+      <a href="#">Support Centre</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Timber Market Australia Pty Ltd. All rights reserved. ABN 12 345 678 901</div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Bid placed successfully!</div>
+
+<script>
+// Timer
+let totalSecs = 2*3600 + 47*60 + 33;
+function updateTimer(){
+  if(totalSecs<=0)return;
+  totalSecs--;
+  const h=Math.floor(totalSecs/3600),m=Math.floor((totalSecs%3600)/60),s=totalSecs%60;
+  document.getElementById('hours').textContent=String(h).padStart(2,'0');
+  document.getElementById('mins').textContent=String(m).padStart(2,'0');
+  document.getElementById('secs').textContent=String(s).padStart(2,'0');
+}
+setInterval(updateTimer,1000);
+
+// Bid counter animation
+let currentBid=4250;
+function animateBid(target){
+  const el=document.getElementById('bidValue');
+  const start=currentBid;const diff=target-start;const duration=800;const startTime=performance.now();
+  function step(t){
+    const progress=Math.min((t-startTime)/duration,1);
+    const eased=1-Math.pow(1-progress,3);
+    const val=Math.round(start+diff*eased);
+    el.textContent=val.toLocaleString();
+    if(progress<1)requestAnimationFrame(step);
+    else currentBid=target;
+  }
+  requestAnimationFrame(step);
+}
+
+// Fake bid increments
+setInterval(()=>{
+  if(Math.random()>.7){
+    const inc=[50,100,150,250][Math.floor(Math.random()*4)];
+    animateBid(currentBid+inc);
+    // Update watcher count
+    const w=document.getElementById('watcherCount');
+    w.textContent=parseInt(w.textContent)+Math.floor(Math.random()*3-1);
+  }
+},5000);
+
+// Place bid
+function placeBid(btn){
+  // Ripple
+  const r=document.createElement('span');r.className='ripple';
+  const rect=btn.getBoundingClientRect();
+  r.style.left='50%';r.style.top='50%';r.style.width=r.style.height=Math.max(rect.width,rect.height)+'px';
+  btn.appendChild(r);setTimeout(()=>r.remove(),600);
+
+  const newBid=currentBid+250;
+  animateBid(newBid);
+  btn.classList.add('placed');
+  btn.textContent='✓ Bid Placed!';
+
+  // Toast
+  const toast=document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),3000);
+
+  // Reset
+  setTimeout(()=>{
+    btn.classList.remove('placed');
+    btn.textContent=`Place Bid — $${(currentBid+250).toLocaleString()}`;
+  },3500);
+}
+
+// Accordion
+function toggleAccordion(header){
+  header.parentElement.classList.toggle('open');
+}
+
+// Auction detail expand
+function toggleAuctionDetail(item){
+  item.classList.toggle('expanded');
+}
+
+// Filter buttons
+function setFilter(btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
